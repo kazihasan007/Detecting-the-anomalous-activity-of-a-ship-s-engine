@@ -1,20 +1,48 @@
-# Detecting Anomalous Activity in a Ship's Engine Using Statistical and Machine Learning Techniques
-# Background Context
+# ⚓ Ship Engine Anomaly Detection
 
-This project involves detecting anomalous activity in a ship's engine, which can lead to inefficiencies, safety risks, and downtime in the supply chain. The dataset includes six key features (e.g., engine rpm, lubrication oil pressure, fuel pressure) that are monitored to assess engine performance. Anomalies make up about 1% to 5% of the data, and detecting them can help prevent costly malfunctions and improve operational efficiency.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
 
-# Objective
+> **Can we flag abnormal engine behaviour from routine sensor readings before it turns into a breakdown?**
 
-The aim is to build an anomaly detection system using machine learning and statistical methods to identify potential engine issues. The project focuses on selecting the best techniques for anomaly detection, setting thresholds for abnormal observations, and predicting when maintenance is required.
+## TL;DR
+- Compared a **statistical baseline (IQR)** with two **unsupervised ML** methods, **One-Class SVM** and **Isolation Forest**, on six engine sensor streams.
+- **Isolation Forest** flagged **3.0%** of readings as anomalous. That sits inside the expected 1–5% anomaly rate, and the method was the most consistent and easiest to configure.
+- Proposed a path to **real-time predictive maintenance** monitoring.
 
-# What It Demonstrates
+## Data
+Six continuous sensor features, one row per snapshot of engine state:
 
-This project demonstrates my ability to:
+`Engine RPM` · `Lub oil pressure` · `Fuel pressure` · `Coolant pressure` · `Lub oil temperature` · `Coolant temperature`
 
-1. Solve complex problems through data analysis and strategic solutions.
+No missing or duplicate values. Anomalies are expected to make up **1–5%** of observations. There are no labels, so this is an **unsupervised** problem.
 
-2. Identify patterns and anomalies, showcasing advanced statistical thinking.
+## Approach
+1. **EDA:** descriptive statistics, histograms and boxplots per sensor.
+2. **IQR baseline:** flagged a reading if any feature fell outside Q1 − 1.5·IQR or Q3 + 1.5·IQR.
+3. **One-Class SVM** (`nu = 0.03`, `gamma = 0.1`) on standardised features.
+4. **Isolation Forest** (`contamination = 0.03`).
+5. **PCA projections** to see where flagged points sit relative to normal behaviour.
 
-3. Apply appropriate machine learning techniques for anomaly detection and model improvement.
+## Results
 
-4. Design effective unsupervised learning solutions for maintaining ship engine functionality.
+| Method | % flagged | Strengths | Weaknesses |
+|---|---|---|---|
+| IQR | ~3.7% | Simple, explainable per feature | Univariate, misses combinations of readings that are only unusual together |
+| One-Class SVM | ~3.1% | Flexible, non-linear boundary | Sensitive to `nu` / `gamma`, harder to tune |
+| **Isolation Forest** | **~3.0%** | Multivariate, stable, few parameters | Contamination rate must be set from domain knowledge |
+
+## Recommendations
+- Deploy **Isolation Forest** as a real-time scorer on incoming sensor data, with the IQR rules kept as a readable second check.
+- Pass flagged events to engineers for review and use their feedback as labels for future supervised models.
+- Re-tune the contamination threshold as more maintenance outcomes are recorded.
+
+## Repository contents
+| File | Description |
+|---|---|
+| `HOQUE_KAZI_CAM_C101_W5_Mini-project.ipynb` | Full analysis notebook |
+| `HOQUE_KAZI_CAM_C101_W5_Mini-project-1.pdf` | Written report |
+
+---
+*Part of the Cambridge Data Science Career Accelerator. See my [profile](https://github.com/kazihasan007) for more projects.*
